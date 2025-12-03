@@ -1,479 +1,695 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head>
-<meta charset="UTF-8" />
-<title>Калькулятор сплавов</title>
-<style>
-  body { font-family: Arial, sans-serif; max-width: 800px; margin: auto; }
-  .slider-container { margin-bottom: 25px; }
-  .container { display: flex; justify-content: space-between;
-  }
-  .recipe { display: flex; }
-  label { display: block; margin: 3px 0; }
-  .output { font-weight: bold; }
-  .percent-info { font-size: 0.9em; margin-top: 5px; }
-  .percent-ok { color: green; }
-  .percent-warning { color: red; }
-  #recipe-select { margin-left: 5px; }
-  #summary { margin-top: 20px; font-weight: bold; color: green; }
-  #auto-calc { margin-top: 20px; padding: 10px; border: 1px solid #ccc; }
-  #auto-calc input, #auto-calc select { width: 100px; margin-left: 10px; }
-  #auto-calc label { margin-right: 10px; }
-  #brute-list { margin: 20px 0; max-height: 300px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; font-size: 0.9em; background:#fafafa;}
-  table { border-collapse: collapse; width: 100%; }
-  th, td { border: 1px solid #ccc; padding: 4px 6px; text-align: center; }
-  th { background: #eee; }
-</style>
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Калькулятор сплавов 1.1</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 800px;
+        margin: auto;
+      }
+      .container {
+        display: flex;
+        justify-content: space-between;
+      }
+      .recipe {
+        display: flex;
+      }
+      .slider-container {
+        margin-bottom: 25px;
+      }
+      label {
+        display: block;
+        margin: 3px 0;
+      }
+      .output {
+        font-weight: bold;
+      }
+      .percent-info {
+        font-size: 0.9em;
+        margin-top: 5px;
+      }
+      .percent-ok {
+        color: green;
+      }
+      .percent-warning {
+        color: red;
+      }
+      #recipe-select {
+        margin-left: 5px;
+      }
+      #summary {
+        margin-top: 20px;
+        font-weight: bold;
+        color: green;
+      }
+      #auto-calc {
+        margin-top: 20px;
+        padding: 10px;
+        border: 1px solid #ccc;
+      }
+      #auto-calc input,
+      #auto-calc select {
+        width: 100px;
+        margin-left: 10px;
+      }
+      #auto-calc label {
+        margin-right: 10px;
+      }
+      #brute-list {
+        margin: 20px 0;
+        max-height: 300px;
+        overflow-y: auto;
+        border: 1px solid #ddd;
+        padding: 10px;
+        font-size: 0.9em;
+        background: #fafafa;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      th,
+      td {
+        border: 1px solid #ccc;
+        padding: 4px 6px;
+        text-align: center;
+      }
+      th {
+        background: #eee;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <h2>Калькулятор сплавов</h2>
+      <div class="recipe">
+        <label for="recipe-select">Выбор сплава:</label>
+        <select id="recipe-select"></select>
+      </div>
 
-<div class="app">
-  <h2>Калькулятор сплавов</h2>
-  <div class="recipe">
-    <label for="recipe-select">Выбор сплава:</label>
-    <select id="recipe-select"></select>
-  </div>
+      <div class="container">
+        <div>
+          <div id="sliders"></div>
 
-  <div class="container">
-    
-    <div>
-      <div id="sliders"></div>
+          <div id="summary"></div>
 
-      <div id="summary"></div>
+          <button onclick="resetSliders()">Сбросить</button>
+        </div>
 
-      <button onclick="resetSliders()">Сбросить</button>
-    </div>
-    
-    <div>
-      <div id="auto-calc">
-        <h3>Опции:</h3>
-        <label>Желаемое количество сплава: 
-          <input type="number" id="target-metal" value="200" min="1" step="1" />
-        </label>
-        <label>Минимизировать: 
-          <select id="minimize-select"></select>
-        </label>
-        <label>
-          Без остатка:
-          <input type="checkbox" id="exact-checkbox" />
-        </label>
-        <button onclick="bruteForceSearch()">Перебор вариантов</button>
-        <div id="auto-calc-result"></div>
+        <div>
+          <div id="auto-calc">
+            <h3>Опции:</h3>
+            <label
+              >Максимум слотов:
+              <input type="number" id="max-slots" value="4" step="1" />
+            </label>
+            <label
+              >Максимум ед в слоте:
+              <input type="number" id="max-per-slot" value="16" step="1" />
+            </label>
+            <label
+              >Желаемое количество сплава:
+              <input
+                type="number"
+                id="target-metal"
+                value="200"
+                min="1"
+                step="1"
+              />
+            </label>
+            <label
+              >Минимизировать:
+              <select id="minimize-select"></select>
+            </label>
+            <label>
+              Без остатка:
+              <input type="checkbox" id="exact-checkbox" />
+            </label>
+            <button onclick="bruteForceSearch()">Перебор вариантов</button>
+            <div id="auto-calc-result"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="brute-list">
+        <h3>Список найденных вариантов:</h3>
       </div>
     </div>
-    
-  </div>
 
-  <div id="brute-list">
-      <h3>Список найденных вариантов:</h3>
-    </div>
+    <script>
+      let maxSlots = 4;
+      let maxPerSlot = 16;
+      let maxTotal = maxSlots * maxPerSlot;
 
-</div>
+      const maxSlotsEl = document.querySelector("#max-slots");
+      const maxPerSlotEl = document.querySelector("#max-per-slot");
 
-<script>
-const maxSlots = 4;
-const maxPerSlot = 16;
-const maxTotal = maxSlots * maxPerSlot;
+      // Функция для обновления всех лимитов
+      function updateLimits() {
+        maxSlots = parseInt(maxSlotsEl.value) || 4;
+        maxPerSlot = parseInt(maxPerSlotEl.value) || 16;
+        maxTotal = maxSlots * maxPerSlot;
 
-const recipes = [
-    {
-        name: 'Висмутовая Бронза',
-        metals: {
-            copper: { name: 'Медь', minPercent: 50, maxPercent: 65 },
-            zinc: { name: 'Цинк', minPercent: 20, maxPercent: 30 },
-            bismuth: { name: 'Висмут', minPercent: 10, maxPercent: 20 }
+        // Обновляем максимумы слайдеров
+        if (typeof updateSlidersMax === "function") {
+          updateSlidersMax();
         }
-    },
-    {
-        name: 'Черная Бронза',
-        metals: {
-            copper: { name: 'Медь', minPercent: 50, maxPercent: 70 },
-            silver: { name: 'Серебро', minPercent: 10, maxPercent: 25 },
-            gold: { name: 'Золото', minPercent: 10, maxPercent: 25 }
+        if (typeof updateAll === "function") {
+          updateAll();
         }
-    },
-    {
-        name: 'Бронза',
-        metals: {
-            copper: { name: 'Медь', minPercent: 88, maxPercent: 92 },
-            tin: { name: 'Олово', minPercent: 8, maxPercent: 12 }
-        }
-    },
-    {
-        name: 'Латунь',
-        metals: {
-            copper: { name: 'Медь', minPercent: 88, maxPercent: 92 },
-            zinc: { name: 'Цинк', minPercent: 8, maxPercent: 12 }
-        }
-    },
-    {
-        name: 'Розовое Золото',
-        metals: {
-            copper: { name: 'Медь', minPercent: 15, maxPercent: 30 },
-            gold: { name: 'Золото', minPercent: 70, maxPercent: 85 }
-        }
-    },
-    {
-        name: 'Надежное Серебро',
-        metals: {
-            copper: { name: 'Медь', minPercent: 20, maxPercent: 40 },
-            silver: { name: 'Серебро', minPercent: 60, maxPercent: 80 }
-        }
-    },
-    {
-        name: 'Черная Сталь',
-        metals: {
-            steel: { name: 'Сталь', minPercent: 50, maxPercent: 70 },
-            nikel: { name: 'Никель', minPercent: 15, maxPercent: 25 },
-            blackBronze: { name: 'Чёрная Бронза', minPercent: 15, maxPercent: 25 }
-        }
-    },
-    {
-        name: 'Голубая Сталь',
-        metals: {
-            blackSteel: { name: 'Чёрная Сталь', minPercent: 50, maxPercent: 60 },
-            nikel: { name: 'Никель', minPercent: 10, maxPercent: 15 },
-            reliableSilver: { name: 'Надёжное Серебро', minPercent: 10, maxPercent: 15 },
-            steel: { name: 'Сталь', minPercent: 20, maxPercent: 25 }
-        }
-    },
-    {
-        name: 'Красная Сталь',
-        metals: {
-            blackSteel: { name: 'Чёрная Сталь', minPercent: 50, maxPercent: 60 },
-            pinkGold: { name: 'Розовое Золото', minPercent: 10, maxPercent: 15 },
-            brass: { name: 'Латунь', minPercent: 10, maxPercent: 15 },
-            steel: { name: 'Сталь', minPercent: 20, maxPercent: 25 }
-        }
-    },
-    {
-        name: 'Легированая Сталь',
-        metals: {
-            steel: { name: 'Сталь', minPercent: 70, maxPercent: 75 },
-            nikel: { name: 'Никель', minPercent: 9, maxPercent: 11 },
-            chrome: { name: 'Хром', minPercent: 16, maxPercent: 19 }
-        }
-    },
-    
-    {
-        name: 'Сырая сталь',
-        metals: {
-            steel: { name: 'Сталь', minPercent: 50, maxPercent: 70 },
-            nikel: { name: 'Никель', minPercent: 15, maxPercent: 25 },
-            blackBronze: { name: 'Чёрная бронза', minPercent: 15, maxPercent: 25 }
-        }
-    },
-    {
-        name: 'Электрум',
-        metals: {
-            gold: { name: 'Золото', minPercent: 45, maxPercent: 55 },
-            silver: { name: 'Серебро', minPercent: 45, maxPercent: 55 }
-        }
-    },
-    {
-        name: 'Стерлинг',
-        metals: {
-            copper: { name: 'Медь', minPercent: 20, maxPercent: 40 },
-            silver: { name: 'Серебро', minPercent: 60, maxPercent: 80 }
-        }
-    },
-    {
-        name: 'Серебряный припой',
-        metals: {
-            silver: { name: 'Серебро', minPercent: 44, maxPercent: 45 },
-            copper: { name: 'Медь', minPercent: 28, maxPercent: 31 },
-            zinc: { name: 'Цинк', minPercent: 24, maxPercent: 26 }
-        }
-    },
-    {
-        name: 'Свинцовый припой',
-        metals: {
-            lead: { name: 'Свинец', minPercent: 55, maxPercent: 60 },
-            tin: { name: 'Олово', minPercent: 40, maxPercent: 45 }
-        }
-    },
-    {
-        name: 'Инвар',
-        metals: {
-            wroughtIron: { name: 'Кованное железо', minPercent: 60, maxPercent: 70 },
-            nikel: { name: 'Никель', minPercent: 30, maxPercent: 40 }
-        }
-    }
-];
+      }
 
-const qualities = [5, 10, 15, 20];
+      maxSlotsEl.addEventListener("input", updateLimits);
+      maxPerSlotEl.addEventListener("input", updateLimits);
 
-let metals = {};
-let currentRecipeIndex = 0;
+      const recipes = [
+        {
+          name: "Висмутовая Бронза",
+          metals: {
+            copper: { name: "Медь", minPercent: 50, maxPercent: 65 },
+            zinc: { name: "Цинк", minPercent: 20, maxPercent: 30 },
+            bismuth: { name: "Висмут", minPercent: 10, maxPercent: 20 },
+          },
+        },
+        {
+          name: "Черная Бронза",
+          metals: {
+            copper: { name: "Медь", minPercent: 50, maxPercent: 70 },
+            silver: { name: "Серебро", minPercent: 10, maxPercent: 25 },
+            gold: { name: "Золото", minPercent: 10, maxPercent: 25 },
+          },
+        },
+        {
+          name: "Бронза",
+          metals: {
+            copper: { name: "Медь", minPercent: 88, maxPercent: 92 },
+            tin: { name: "Олово", minPercent: 8, maxPercent: 12 },
+          },
+        },
+        {
+          name: "Латунь",
+          metals: {
+            copper: { name: "Медь", minPercent: 88, maxPercent: 92 },
+            zinc: { name: "Цинк", minPercent: 8, maxPercent: 12 },
+          },
+        },
+        {
+          name: "Розовое Золото",
+          metals: {
+            copper: { name: "Медь", minPercent: 15, maxPercent: 30 },
+            gold: { name: "Золото", minPercent: 70, maxPercent: 85 },
+          },
+        },
+        {
+          name: "Надежное Серебро",
+          metals: {
+            copper: { name: "Медь", minPercent: 20, maxPercent: 40 },
+            silver: { name: "Серебро", minPercent: 60, maxPercent: 80 },
+          },
+        },
+        {
+          name: "Черная Сталь",
+          metals: {
+            steel: { name: "Сталь", minPercent: 50, maxPercent: 70 },
+            nikel: { name: "Никель", minPercent: 15, maxPercent: 25 },
+            blackBronze: {
+              name: "Чёрная Бронза",
+              minPercent: 15,
+              maxPercent: 25,
+            },
+          },
+        },
+        {
+          name: "Голубая Сталь",
+          metals: {
+            blackSteel: {
+              name: "Чёрная Сталь",
+              minPercent: 50,
+              maxPercent: 60,
+            },
+            nikel: { name: "Никель", minPercent: 10, maxPercent: 15 },
+            reliableSilver: {
+              name: "Надёжное Серебро",
+              minPercent: 10,
+              maxPercent: 15,
+            },
+            steel: { name: "Сталь", minPercent: 20, maxPercent: 25 },
+          },
+        },
+        {
+          name: "Красная Сталь",
+          metals: {
+            blackSteel: {
+              name: "Чёрная Сталь",
+              minPercent: 50,
+              maxPercent: 60,
+            },
+            pinkGold: {
+              name: "Розовое Золото",
+              minPercent: 10,
+              maxPercent: 15,
+            },
+            brass: { name: "Латунь", minPercent: 10, maxPercent: 15 },
+            steel: { name: "Сталь", minPercent: 20, maxPercent: 25 },
+          },
+        },
+        {
+          name: "Легированая Сталь",
+          metals: {
+            steel: { name: "Сталь", minPercent: 70, maxPercent: 75 },
+            nikel: { name: "Никель", minPercent: 9, maxPercent: 11 },
+            chrome: { name: "Хром", minPercent: 16, maxPercent: 19 },
+          },
+        },
 
-const recipeSelect = document.getElementById('recipe-select');
-const slidersContainer = document.getElementById('sliders');
-const summary = document.getElementById('summary');
-const targetMetalInput = document.getElementById('target-metal');
-const minimizeSelect = document.getElementById('minimize-select');
-const exactCheckbox = document.getElementById('exact-checkbox');
-const autoCalcResult = document.getElementById('auto-calc-result');
-const bruteList = document.getElementById('brute-list');
+        {
+          name: "Сырая сталь",
+          metals: {
+            steel: { name: "Сталь", minPercent: 50, maxPercent: 70 },
+            nikel: { name: "Никель", minPercent: 15, maxPercent: 25 },
+            blackBronze: {
+              name: "Чёрная бронза",
+              minPercent: 15,
+              maxPercent: 25,
+            },
+          },
+        },
+        {
+          name: "Электрум",
+          metals: {
+            gold: { name: "Золото", minPercent: 45, maxPercent: 55 },
+            silver: { name: "Серебро", minPercent: 45, maxPercent: 55 },
+          },
+        },
+        {
+          name: "Стерлинг",
+          metals: {
+            copper: { name: "Медь", minPercent: 20, maxPercent: 40 },
+            silver: { name: "Серебро", minPercent: 60, maxPercent: 80 },
+          },
+        },
+        {
+          name: "Серебряный припой",
+          metals: {
+            silver: { name: "Серебро", minPercent: 44, maxPercent: 45 },
+            copper: { name: "Медь", minPercent: 28, maxPercent: 31 },
+            zinc: { name: "Цинк", minPercent: 24, maxPercent: 26 },
+          },
+        },
+        {
+          name: "Свинцовый припой",
+          metals: {
+            lead: { name: "Свинец", minPercent: 55, maxPercent: 60 },
+            tin: { name: "Олово", minPercent: 40, maxPercent: 45 },
+          },
+        },
+        {
+          name: "Инвар",
+          metals: {
+            wroughtIron: {
+              name: "Кованное железо",
+              minPercent: 60,
+              maxPercent: 70,
+            },
+            nikel: { name: "Никель", minPercent: 30, maxPercent: 40 },
+          },
+        },
+      ];
 
-function init() {
-    recipes.forEach((recipe, idx) => {
-      const option = document.createElement('option');
-      option.value = idx;
-      option.textContent = recipe.name;
-      recipeSelect.appendChild(option);
-    });
-    recipeSelect.addEventListener('change', () => {
-      loadRecipe(parseInt(recipeSelect.value));
-    });
+      const qualities = [5, 10, 15, 20];
 
-    if (recipes.length > 0) {
-      recipeSelect.value = 0;
-      loadRecipe(0);
-    }
-}
+      let metals = {};
+      let currentRecipeIndex = 0;
 
-function updateMinimizeOptions() {
-  minimizeSelect.innerHTML = '';
-  for (const key in metals) {
-    const opt = document.createElement('option');
-    opt.value = key;
-    opt.textContent = metals[key].name;
-    minimizeSelect.appendChild(opt);
-  }
-  if (minimizeSelect.options.length > 0) minimizeSelect.selectedIndex = 0;
-}
+      const recipeSelect = document.getElementById("recipe-select");
+      const slidersContainer = document.getElementById("sliders");
+      const summary = document.getElementById("summary");
+      const targetMetalInput = document.getElementById("target-metal");
+      const minimizeSelect = document.getElementById("minimize-select");
+      const exactCheckbox = document.getElementById("exact-checkbox");
+      const autoCalcResult = document.getElementById("auto-calc-result");
+      const bruteList = document.getElementById("brute-list");
 
-function loadRecipe(recipeIndex) {
-  currentRecipeIndex = recipeIndex;
-  const recipe = recipes[recipeIndex];
-  metals = {};
-  for (const key in recipe.metals) {
-    metals[key] = {
-      name: recipe.metals[key].name,
-      minPercent: recipe.metals[key].minPercent,
-      maxPercent: recipe.metals[key].maxPercent,
-      quality: qualities[0],
-      amount: 0,
-      metalAmount: 0
-    };
-  }
-  createSliders();
-  updateMinimizeOptions();
-  updateAll();
-}
+      function init() {
+        recipes.forEach((recipe, idx) => {
+          const option = document.createElement("option");
+          option.value = idx;
+          option.textContent = recipe.name;
+          recipeSelect.appendChild(option);
+        });
+        recipeSelect.addEventListener("change", () => {
+          loadRecipe(parseInt(recipeSelect.value));
+        });
 
-function createSliders() {
-  slidersContainer.innerHTML = '';
-  for (const key in metals) {
-    const metal = metals[key];
-    const div = document.createElement('div');
-    div.className = 'slider-container';
-    div.innerHTML = `
-      <label>${metal.name} (Качество: 
-        <select id="quality-${key}">
-        ${qualities.map(q => `<option value="${q}"${q === metal.quality ? ' selected' : ''}>${q}</option>`).join('')}
-        </select>)
-        <br>
-        Кол-во руды: <input type="range" id="slider-${key}" min="0" max="${maxTotal}" value="0" step="1" />
-        <span id="value-${key}" class="output">0</span> единиц
-        <br>Металл: <span id="metal-${key}" class="output">0</span> ед.
-        <div class="percent-info" id="percent-info-${key}"></div>
-      </label>
-`;
-    slidersContainer.appendChild(div);
+        // Инициализируем лимиты
+        updateLimits();
 
-    document.getElementById(`quality-${key}`).addEventListener('change', (event) => {
-      metals[key].quality = parseInt(event.target.value);
-      updateSlidersMax();
-      updateAll();
-    });
-
-    document.getElementById(`slider-${key}`).addEventListener('input', (event) => {
-      const slider = event.target;
-      let val = parseInt(slider.value);
-      const max = parseInt(slider.max);
-      if (val > max) val = max;
-      metals[key].amount = val;
-      slider.value = val;
-      updateSlidersMax();
-      updateAll();
-    });
-  }
-}
-
-function slotsUsedByAmount(amount) {
-    return amount === 0 ? 0 : Math.ceil(amount / maxPerSlot);
-}
-
-function updateSlidersMax() {
-    for (const key in metals) {
-        const slider = document.getElementById(`slider-${key}`);
-        let slotsWithoutCurrent = 0;
-        for (const otherKey in metals) {
-            if (otherKey !== key) slotsWithoutCurrent += slotsUsedByAmount(metals[otherKey].amount);
+        if (recipes.length > 0) {
+          recipeSelect.value = 0;
+          loadRecipe(0);
         }
-        const slotsLeft = maxSlots - slotsWithoutCurrent;
-        const maxAmountForSlots = slotsLeft > 0 ? slotsLeft * maxPerSlot : 0;
-        slider.max = maxAmountForSlots;
-        if (metals[key].amount > maxAmountForSlots) {
+      }
+
+      function updateMinimizeOptions() {
+        minimizeSelect.innerHTML = "";
+        for (const key in metals) {
+          const opt = document.createElement("option");
+          opt.value = key;
+          opt.textContent = metals[key].name;
+          minimizeSelect.appendChild(opt);
+        }
+        if (minimizeSelect.options.length > 0) minimizeSelect.selectedIndex = 0;
+      }
+
+      function loadRecipe(recipeIndex) {
+        currentRecipeIndex = recipeIndex;
+        const recipe = recipes[recipeIndex];
+        metals = {};
+        for (const key in recipe.metals) {
+          metals[key] = {
+            name: recipe.metals[key].name,
+            minPercent: recipe.metals[key].minPercent,
+            maxPercent: recipe.metals[key].maxPercent,
+            quality: qualities[0],
+            amount: 0,
+            metalAmount: 0,
+          };
+        }
+        createSliders();
+        updateMinimizeOptions();
+        updateAll();
+      }
+
+      function createSliders() {
+        slidersContainer.innerHTML = "";
+        for (const key in metals) {
+          const metal = metals[key];
+          const div = document.createElement("div");
+          div.className = "slider-container";
+          div.innerHTML = `
+              <label>${metal.name} (Качество: 
+                  <select id="quality-${key}">
+                  ${qualities
+                    .map(
+                      (q) =>
+                        `<option value="${q}"${
+                          q === metal.quality ? " selected" : ""
+                        }>${q}</option>`
+                    )
+                    .join("")}
+                  </select>)
+                  <br>
+                  Кол-во руды: <input type="range" id="slider-${key}" min="0" max="${maxTotal}" value="0" step="1" />
+                  <span id="value-${key}" class="output">0</span> единиц
+                  <br>Металл: <span id="metal-${key}" class="output">0</span> ед.
+                  <div class="percent-info" id="percent-info-${key}"></div>
+              </label>
+      `;
+          slidersContainer.appendChild(div);
+
+          document
+            .getElementById(`quality-${key}`)
+            .addEventListener("change", (event) => {
+              metals[key].quality = parseInt(event.target.value);
+              updateSlidersMax();
+              updateAll();
+            });
+
+          document
+            .getElementById(`slider-${key}`)
+            .addEventListener("input", (event) => {
+              const slider = event.target;
+              let val = parseInt(slider.value);
+              const max = parseInt(slider.max);
+              if (val > max) val = max;
+              metals[key].amount = val;
+              slider.value = val;
+              updateSlidersMax();
+              updateAll();
+            });
+        }
+        updateSlidersMax();
+      }
+
+      function slotsUsedByAmount(amount) {
+        return amount === 0 ? 0 : Math.ceil(amount / maxPerSlot);
+      }
+
+      function updateSlidersMax() {
+        for (const key in metals) {
+          const slider = document.getElementById(`slider-${key}`);
+          if (!slider) continue;
+
+          let slotsWithoutCurrent = 0;
+          for (const otherKey in metals) {
+            if (otherKey !== key)
+              slotsWithoutCurrent += slotsUsedByAmount(metals[otherKey].amount);
+          }
+          const slotsLeft = maxSlots - slotsWithoutCurrent;
+          const maxAmountForSlots = slotsLeft > 0 ? slotsLeft * maxPerSlot : 0;
+          slider.max = maxAmountForSlots;
+          if (metals[key].amount > maxAmountForSlots) {
             metals[key].amount = maxAmountForSlots;
             slider.value = maxAmountForSlots;
+          }
         }
-    }
-}
-
-function calcUsedSlots() {
-    let totalSlots = 0;
-    for (const key in metals) {
-        totalSlots += slotsUsedByAmount(metals[key].amount);
-    }
-    return totalSlots;
-}
-
-function updateAll() {
-    let totalMetal = 0;
-    let totalOre = 0;
-    for (const key in metals) {
-        metals[key].metalAmount = metals[key].amount * metals[key].quality;
-        totalMetal += metals[key].metalAmount;
-        totalOre += metals[key].amount;
-    }
-
-    for (const key in metals) {
-        const metal = metals[key];
-        document.getElementById(`value-${key}`).textContent = metal.amount;
-        document.getElementById(`metal-${key}`).textContent = metal.metalAmount;
-
-        const percent = totalMetal > 0 ? (metal.metalAmount / totalMetal * 100).toFixed(1) : 0;
-        const inRange = percent >= metal.minPercent && percent <= metal.maxPercent;
-
-        const percentInfo = document.getElementById(`percent-info-${key}`);
-        percentInfo.textContent = `Текущий процент: ${percent}% (рецепт: ${metal.minPercent}-${metal.maxPercent}%)`;
-        percentInfo.className = 'percent-info ' + (inRange ? 'percent-ok' : 'percent-warning');
-    }
-
-    const usedSlots = calcUsedSlots();
-
-    summary.className = 'ok';
-    summary.innerHTML = `Суммарное количество руды: ${totalOre}<br>Суммарное количество металла: ${totalMetal}<br>Занято слотов: ${usedSlots} из ${maxSlots}`;
-}
-
-function fillSlidersWithVariant(variant) {
-    const metalKeys = Object.keys(metals);
-    metalKeys.forEach((key, idx) => {
-        metals[key].amount = variant.amounts[idx];
-        const slider = document.getElementById(`slider-${key}`);
-        slider.value = variant.amounts[idx];
-    });
-    updateSlidersMax();
-    updateAll();
-}
-
-function bruteForceSearch() {
-  const targetMetal = parseFloat(targetMetalInput.value);
-  if (isNaN(targetMetal) || targetMetal <= 0) {
-    alert('Введите корректное положительное количество металла');
-    return;
-  }
-  const minimizeKey = minimizeSelect.value;
-  const exact = exactCheckbox.checked;
-  bruteList.innerHTML = '<b>Выполняется перебор вариантов, это может занять время...</b>';
-
-  const recipe = recipes[currentRecipeIndex];
-  const metalKeys = Object.keys(metals);
-  const qualitiesLocal = metalKeys.map(k => metals[k].quality);
-  const minPercents = metalKeys.map(k => recipe.metals[k].minPercent);
-  const maxPercents = metalKeys.map(k => recipe.metals[k].maxPercent);
-
-  const maxRudas = metalKeys.map((k, i) => {
-    const maxMetalAmount = (maxPercents[i] / 100) * targetMetal;
-    return Math.floor(maxMetalAmount / qualitiesLocal[i]);
-  });
-
-  let results = [];
-
-  function recurse(index, amounts) {
-    if (index === metalKeys.length) {
-      const totalOre = amounts.reduce((a, b) => a + b, 0);
-      if (totalOre > maxTotal) return;
-
-      let usedSlots = 0;
-      amounts.forEach(a => usedSlots += a === 0 ? 0 : Math.ceil(a / maxPerSlot));
-      if (usedSlots > maxSlots) return;
-
-      let totalMetalCalc = 0;
-      amounts.forEach((a, i) => totalMetalCalc += a * qualitiesLocal[i]);
-
-      if (exact && totalMetalCalc !== targetMetal) return;
-      if (!exact && (totalMetalCalc < 0.9 * targetMetal || totalMetalCalc > 1.1 * targetMetal)) return;
-
-      for (let i = 0; i < metalKeys.length; i++) {
-        const pct = totalMetalCalc > 0 ? (amounts[i] * qualitiesLocal[i] / totalMetalCalc) * 100 : 0;
-        if (pct < minPercents[i] || pct > maxPercents[i]) return;
       }
 
-      results.push({
-        amounts: amounts.slice(),
-        metalTotal: totalMetalCalc,
-        oreTotal: totalOre,
-        usedSlots: usedSlots
-      });
-      return;
-    }
-
-    for (let val = 0; val <= maxRudas[index]; val++) {
-      amounts[index] = val;
-      const sumSoFar = amounts.slice(0, index + 1).reduce((a, b) => a + b, 0);
-      if (sumSoFar > maxTotal) break;
-      recurse(index + 1, amounts);
-    }
-  }
-
-  setTimeout(() => {
-      results = [];
-      recurse(0, new Array(metalKeys.length).fill(0));
-
-      if (results.length === 0) {
-        bruteList.innerHTML = '<b>Подходящих вариантов не найдено</b>';
-        return;
+      function calcUsedSlots() {
+        let totalSlots = 0;
+        for (const key in metals) {
+          totalSlots += slotsUsedByAmount(metals[key].amount);
+        }
+        return totalSlots;
       }
 
-      const minimizeIndex = metalKeys.indexOf(minimizeKey);
-      results.sort((a, b) => a.amounts[minimizeIndex] - b.amounts[minimizeIndex]);
+      function updateAll() {
+        let totalMetal = 0;
+        let totalOre = 0;
+        for (const key in metals) {
+          metals[key].metalAmount = metals[key].amount * metals[key].quality;
+          totalMetal += metals[key].metalAmount;
+          totalOre += metals[key].amount;
+        }
 
-      const maxShow = 20;
-      const toShow = results.slice(0, maxShow);
+        for (const key in metals) {
+          const metal = metals[key];
+          const valueSpan = document.getElementById(`value-${key}`);
+          const metalSpan = document.getElementById(`metal-${key}`);
+          const percentInfo = document.getElementById(`percent-info-${key}`);
 
-      let html = '<table><thead><tr><th>Вариант</th>';
-      for (let k of metalKeys) html += `<th>Руда ${metals[k].name}</th>`;
-      html += '<th>Суммарный металл</th><th>Суммарная руда</th><th>Занято слотов</th></tr></thead><tbody>';
+          if (valueSpan) valueSpan.textContent = metal.amount;
+          if (metalSpan) metalSpan.textContent = metal.metalAmount;
 
-      toShow.forEach((res, i) => {
-        html += `<tr><td>${i + 1}</td>`;
-        res.amounts.forEach(val => html += `<td>${val}</td>`);
-        html += `<td>${res.metalTotal.toFixed(1)}</td><td>${res.oreTotal}</td><td>${res.usedSlots}</td></tr>`;
-      });
+          const percent =
+            totalMetal > 0
+              ? ((metal.metalAmount / totalMetal) * 100).toFixed(1)
+              : 0;
+          const inRange =
+            percent >= metal.minPercent && percent <= metal.maxPercent;
 
-      html += '</tbody></table>';
-      bruteList.innerHTML = html;
+          if (percentInfo) {
+            percentInfo.textContent = `Текущий процент: ${percent}% (рецепт: ${metal.minPercent}-${metal.maxPercent}%)`;
+            percentInfo.className =
+              "percent-info " + (inRange ? "percent-ok" : "percent-warning");
+          }
+        }
 
-      fillSlidersWithVariant(toShow[0]);
-  }, 50);
-}
+        const usedSlots = calcUsedSlots();
 
-function resetSliders() {
-  for (const key in metals) {
-    metals[key].amount = 0;
-    metals[key].quality = qualities[0];
-  }
-  createSliders();
-  updateAll();
-}
+        if (summary) {
+          summary.className = "ok";
+          summary.innerHTML = `Суммарное количество руды: ${totalOre}<br>Суммарное количество металла: ${totalMetal}<br>Занято слотов: ${usedSlots} из ${maxSlots}`;
+        }
+      }
 
-init();
-</script>
+      function fillSlidersWithVariant(variant) {
+        const metalKeys = Object.keys(metals);
+        metalKeys.forEach((key, idx) => {
+          metals[key].amount = variant.amounts[idx];
+          const slider = document.getElementById(`slider-${key}`);
+          if (slider) {
+            slider.value = variant.amounts[idx];
+          }
+        });
+        updateSlidersMax();
+        updateAll();
+      }
 
-</body>
+      function bruteForceSearch() {
+        const targetMetal = parseFloat(targetMetalInput.value);
+        if (isNaN(targetMetal) || targetMetal <= 0) {
+          alert("Введите корректное положительное количество металла");
+          return;
+        }
+        const minimizeKey = minimizeSelect.value;
+        const exact = exactCheckbox.checked;
+        bruteList.innerHTML =
+          "<b>Выполняется перебор вариантов, это может занять время...</b>";
+
+        const recipe = recipes[currentRecipeIndex];
+        const metalKeys = Object.keys(metals);
+        const qualitiesLocal = metalKeys.map((k) => metals[k].quality);
+        const minPercents = metalKeys.map((k) => recipe.metals[k].minPercent);
+        const maxPercents = metalKeys.map((k) => recipe.metals[k].maxPercent);
+
+        // Оптимизация: ограничиваем максимальные значения
+        const maxRudas = metalKeys.map((k, i) => {
+          const maxMetalAmount = (maxPercents[i] / 100) * targetMetal * 1.1; // +10% допуск
+          const maxByPercent = Math.ceil(maxMetalAmount / qualitiesLocal[i]);
+          // Также ограничиваем общим количеством руды
+          const maxTotalOre = maxSlots * maxPerSlot;
+          return Math.min(maxByPercent, maxTotalOre);
+        });
+
+        let results = [];
+
+        function recurse(index, amounts, currentSlots, currentOre) {
+          if (index === metalKeys.length) {
+            if (currentOre === 0) return;
+
+            let totalMetalCalc = 0;
+            for (let i = 0; i < metalKeys.length; i++) {
+              totalMetalCalc += amounts[i] * qualitiesLocal[i];
+            }
+
+            // Проверка точности по металлу
+            if (exact) {
+              if (Math.abs(totalMetalCalc - targetMetal) > 0.01) return;
+            } else {
+              const diff = Math.abs(totalMetalCalc - targetMetal) / targetMetal;
+              if (diff > 0.1) return;
+            }
+
+            // Проверка процентов
+            let allInRange = true;
+            for (let i = 0; i < metalKeys.length; i++) {
+              const pct =
+                totalMetalCalc > 0
+                  ? ((amounts[i] * qualitiesLocal[i]) / totalMetalCalc) * 100
+                  : 0;
+              if (pct < minPercents[i] - 0.01 || pct > maxPercents[i] + 0.01) {
+                allInRange = false;
+                break;
+              }
+            }
+            if (!allInRange) return;
+
+            // Проверка слотов
+            if (currentSlots > maxSlots) return;
+
+            results.push({
+              amounts: amounts.slice(),
+              metalTotal: totalMetalCalc,
+              oreTotal: currentOre,
+              usedSlots: currentSlots,
+            });
+            return;
+          }
+
+          // Пропускаем если уже превышены лимиты
+          if (currentSlots > maxSlots || currentOre > maxTotal) {
+            return;
+          }
+
+          // Оцениваем сколько максимум можно добавить этого металла
+          const maxPossible = Math.min(maxRudas[index], maxTotal - currentOre);
+
+          // Оптимизация: если уже есть много результатов, можно ограничить поиск
+          if (results.length > 10000) {
+            // Показываем лучшие результаты и прерываем
+            return;
+          }
+
+          for (let val = 0; val <= maxPossible; val++) {
+            const newSlots = currentSlots + slotsUsedByAmount(val);
+            const newOre = currentOre + val;
+
+            // Быстрая проверка
+            if (newSlots > maxSlots || newOre > maxTotal) continue;
+
+            const newAmounts = amounts.slice();
+            newAmounts[index] = val;
+
+            // Ранняя оценка: если минимальный возможный металл уже больше цели - пропускаем
+            let minPossibleMetal = 0;
+            for (let i = 0; i <= index; i++) {
+              minPossibleMetal += newAmounts[i] * qualitiesLocal[i];
+            }
+
+            if (exact && minPossibleMetal > targetMetal * 1.05) continue;
+
+            recurse(index + 1, newAmounts, newSlots, newOre);
+          }
+        }
+
+        setTimeout(() => {
+          results = [];
+          recurse(0, new Array(metalKeys.length).fill(0), 0, 0);
+
+          if (results.length === 0) {
+            bruteList.innerHTML =
+              "<b>Подходящих вариантов не найдено. Попробуйте:</b><br>" +
+              "• Увеличить максимальное количество слотов<br>" +
+              "• Увеличить количество единиц в слоте<br>" +
+              "• Увеличить целевое количество металла<br>" +
+              '• Снять галочку "Без остатка"';
+            return;
+          }
+
+          const minimizeIndex = metalKeys.indexOf(minimizeKey);
+          results.sort((a, b) => {
+            // Сначала по количеству слотов
+            if (a.usedSlots !== b.usedSlots) {
+              return a.usedSlots - b.usedSlots;
+            }
+            // Затем по минимизируемому ресурсу
+            return a.amounts[minimizeIndex] - b.amounts[minimizeIndex];
+          });
+
+          const maxShow = 20;
+          const toShow = results.slice(0, maxShow);
+
+          let html = "<table><thead><tr><th>Вариант</th>";
+          for (let k of metalKeys) {
+            html += `<th>Руда ${metals[k].name}</th>`;
+          }
+          html +=
+            "<th>Металл</th><th>Руда</th><th>Слоты</th><th>Действие</th></tr></thead><tbody>";
+
+          toShow.forEach((res, i) => {
+            html += `<tr><td>${i + 1}</td>`;
+            res.amounts.forEach((val) => (html += `<td>${val}</td>`));
+            html += `<td>${res.metalTotal.toFixed(1)}</td><td>${
+              res.oreTotal
+            }</td><td>${res.usedSlots}</td>`;
+            html += `<td><button onclick="fillSlidersWithVariant(${JSON.stringify(
+              res
+            ).replace(/"/g, "&quot;")})">Применить</button></td></tr>`;
+          });
+
+          html += "</tbody></table>";
+          bruteList.innerHTML = html;
+
+          // Автозаполнение первым вариантом
+          if (toShow.length > 0) {
+            fillSlidersWithVariant(toShow[0]);
+          }
+        }, 50);
+      }
+
+      function resetSliders() {
+        for (const key in metals) {
+          metals[key].amount = 0;
+          metals[key].quality = qualities[0];
+        }
+        createSliders();
+        updateAll();
+      }
+
+      init();
+    </script>
+  </body>
 </html>
-
-
