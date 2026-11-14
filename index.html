@@ -83,11 +83,19 @@
   </head>
   <body>
     <div class="app">
-      <h2>Калькулятор сплавов</h2>
+	  <h2>Калькулятор сплавов</h2>
+      <div class="recipe" style="margin-bottom: 10px;">
+        <label for="game-select">Игра:</label>
+        <select id="game-select" style="margin-left: 5px;">
+          <option value="vs">Vintage Story (1.22.7)</option>
+          <option value="tfc">TerraFirmaCraft / TFG</option>
+        </select>
+      </div>
       <div class="recipe">
         <label for="recipe-select">Выбор сплава:</label>
         <select id="recipe-select"></select>
       </div>
+
 
       <div class="container">
         <div>
@@ -139,20 +147,225 @@
     </div>
 
     <script>
+            const GAME_DATA = {
+        vs: {
+          maxSlots: 4,
+          maxPerSlot: 128,
+          targetMetal: 100,
+          qualities: [ 5 ],
+          recipes: [
+            {
+              name: "Оловянная Бронза",
+              metals: {
+                copper: { name: "Медь", minPercent: 88, maxPercent: 92 },
+                tin: { name: "Олово", minPercent: 8, maxPercent: 12 },
+              },
+            },
+            {
+              name: "Висмутовая Бронза",
+              metals: {
+                copper: { name: "Медь", minPercent: 50, maxPercent: 70 },
+                zinc: { name: "Цинк", minPercent: 20, maxPercent: 30 },
+                bismuth: { name: "Висмут", minPercent: 10, maxPercent: 20 },
+              },
+            },
+            {
+              name: "Чёрная Бронза",
+              metals: {
+                copper: { name: "Медь", minPercent: 68, maxPercent: 84 },
+                silver: { name: "Серебро", minPercent: 8, maxPercent: 16 },
+                gold: { name: "Золото", minPercent: 8, maxPercent: 16 },
+              },
+            },
+            {
+              name: "Латунь",
+              metals: {
+                copper: { name: "Медь", minPercent: 60, maxPercent: 70 },
+                zinc: { name: "Цинк", minPercent: 30, maxPercent: 40 },
+              },
+            },
+            {
+              name: "Молибдохалк",
+              metals: {
+                lead: { name: "Свинец", minPercent: 88, maxPercent: 92 },
+                copper: { name: "Медь", minPercent: 8, maxPercent: 12 },
+              },
+            },
+            {
+              name: "Электрум",
+              metals: {
+                gold: { name: "Золото", minPercent: 40, maxPercent: 60 },
+                silver: { name: "Серебро", minPercent: 40, maxPercent: 60 },
+              },
+            },
+            {
+              name: "Мельхиор",
+              metals: {
+                copper: { name: "Медь", minPercent: 65, maxPercent: 75 },
+                nickel: { name: "Никель", minPercent: 25, maxPercent: 35 },
+              },
+            },
+            {
+              name: "Свинцовый припой",
+              metals: {
+                lead: { name: "Свинец", minPercent: 45, maxPercent: 55 },
+                tin: { name: "Олово", minPercent: 45, maxPercent: 55 },
+              },
+            },
+            {
+              name: "Серебряный припой",
+              metals: {
+                silver: { name: "Серебро", minPercent: 40, maxPercent: 50 },
+                tin: { name: "Олово", minPercent: 50, maxPercent: 60 },
+              },
+            },
+          ],
+        },
+        tfc: {
+          maxSlots: 4,
+          maxPerSlot: 16,
+          targetMetal: 200,
+          qualities: [ 5, 10, 15, 20 ],
+          recipes: [
+            {
+              name: "Висмутовая Бронза",
+              metals: {
+                copper: { name: "Медь", minPercent: 50, maxPercent: 65 },
+                zinc: { name: "Цинк", minPercent: 20, maxPercent: 30 },
+                bismuth: { name: "Висмут", minPercent: 10, maxPercent: 20 },
+              },
+            },
+            {
+              name: "Чёрная Бронза",
+              metals: {
+                copper: { name: "Медь", minPercent: 50, maxPercent: 70 },
+                silver: { name: "Серебро", minPercent: 10, maxPercent: 25 },
+                gold: { name: "Золото", minPercent: 10, maxPercent: 25 },
+              },
+            },
+            {
+              name: "Бронза",
+              metals: {
+                copper: { name: "Медь", minPercent: 88, maxPercent: 92 },
+                tin: { name: "Олово", minPercent: 8, maxPercent: 12 },
+              },
+            },
+            {
+              name: "Латунь",
+              metals: {
+                copper: { name: "Медь", minPercent: 88, maxPercent: 92 },
+                zinc: { name: "Цинк", minPercent: 8, maxPercent: 12 },
+              },
+            },
+            {
+              name: "Электрум",
+              metals: {
+                gold: { name: "Золото", minPercent: 45, maxPercent: 55 },
+                silver: { name: "Серебро", minPercent: 45, maxPercent: 55 },
+              },
+            },
+            {
+              name: "Стерлинг / Надёжное серебро",
+              metals: {
+                copper: { name: "Медь", minPercent: 20, maxPercent: 40 },
+                silver: { name: "Серебро", minPercent: 60, maxPercent: 80 },
+              },
+            },
+            {
+              name: "Розовое Золото",
+              metals: {
+                copper: { name: "Медь", minPercent: 15, maxPercent: 30 },
+                gold: { name: "Золото", minPercent: 70, maxPercent: 85 },
+              },
+            },
+            {
+              name: "Серебряный припой",
+              metals: {
+                silver: { name: "Серебро", minPercent: 44, maxPercent: 45 },
+                copper: { name: "Медь", minPercent: 28, maxPercent: 31 },
+                zinc: { name: "Цинк", minPercent: 24, maxPercent: 26 },
+              },
+            },
+            {
+              name: "Свинцовый припой",
+              metals: {
+                lead: { name: "Свинец", minPercent: 55, maxPercent: 60 },
+                tin: { name: "Олово", minPercent: 40, maxPercent: 45 },
+              },
+            },
+            {
+              name: "Чёрная Сталь",
+              metals: {
+                steel: { name: "Сталь", minPercent: 50, maxPercent: 70 },
+                nickel: { name: "Никель", minPercent: 15, maxPercent: 25 },
+                blackBronze: { name: "Чёрная Бронза", minPercent: 15, maxPercent: 25 },
+              },
+            },
+            {
+              name: "Голубая Сталь",
+              metals: {
+                blackSteel: { name: "Чёрная Сталь", minPercent: 50, maxPercent: 55 },
+                steel: { name: "Сталь", minPercent: 20, maxPercent: 25 },
+                nickel: { name: "Никель", minPercent: 10, maxPercent: 15 },
+                reliableSilver: { name: "Надёжное Серебро", minPercent: 10, maxPercent: 15 },
+              },
+            },
+            {
+              name: "Красная Сталь",
+              metals: {
+                blackSteel: { name: "Чёрная Сталь", minPercent: 50, maxPercent: 55 },
+                steel: { name: "Сталь", minPercent: 20, maxPercent: 25 },
+                pinkGold: { name: "Розовое Золото", minPercent: 10, maxPercent: 15 },
+                brass: { name: "Латунь", minPercent: 10, maxPercent: 15 },
+              },
+            },
+            {
+              name: "Легированная Сталь",
+              metals: {
+                steel: { name: "Сталь", minPercent: 70, maxPercent: 75 },
+                nickel: { name: "Никель", minPercent: 9, maxPercent: 11 },
+                chrome: { name: "Хром", minPercent: 16, maxPercent: 19 },
+              },
+            },
+            {
+              name: "Инвар",
+              metals: {
+                wroughtIron: { name: "Кованое железо", minPercent: 60, maxPercent: 70 },
+                nickel: { name: "Никель", minPercent: 30, maxPercent: 40 },
+              },
+            },
+          ],
+        },
+      };
+
+      let currentGame = "vs";
+      let recipes = GAME_DATA[currentGame].recipes;
+      let qualities = GAME_DATA[currentGame].qualities;
+
       let maxSlots = 4;
-      let maxPerSlot = 16;
+      let maxPerSlot = 128;
       let maxTotal = maxSlots * maxPerSlot;
 
       const maxSlotsEl = document.querySelector("#max-slots");
       const maxPerSlotEl = document.querySelector("#max-per-slot");
+      const gameSelect = document.getElementById("game-select");
+      const recipeSelect = document.getElementById("recipe-select");
+      const slidersContainer = document.getElementById("sliders");
+      const summary = document.getElementById("summary");
+      const targetMetalInput = document.getElementById("target-metal");
+      const minimizeSelect = document.getElementById("minimize-select");
+      const exactCheckbox = document.getElementById("exact-checkbox");
+      const autoCalcResult = document.getElementById("auto-calc-result");
+      const bruteList = document.getElementById("brute-list");
 
-      // Функция для обновления всех лимитов
+      let metals = {};
+      let currentRecipeIndex = 0;
+
       function updateLimits() {
         maxSlots = parseInt(maxSlotsEl.value) || 4;
         maxPerSlot = parseInt(maxPerSlotEl.value) || 16;
         maxTotal = maxSlots * maxPerSlot;
 
-        // Обновляем максимумы слайдеров
         if (typeof updateSlidersMax === "function") {
           updateSlidersMax();
         }
@@ -164,207 +377,46 @@
       maxSlotsEl.addEventListener("input", updateLimits);
       maxPerSlotEl.addEventListener("input", updateLimits);
 
-      const recipes = [
-        {
-          name: "Висмутовая Бронза",
-          metals: {
-            copper: { name: "Медь", minPercent: 50, maxPercent: 65 },
-            zinc: { name: "Цинк", minPercent: 20, maxPercent: 30 },
-            bismuth: { name: "Висмут", minPercent: 10, maxPercent: 20 },
-          },
-        },
-        {
-          name: "Черная Бронза",
-          metals: {
-            copper: { name: "Медь", minPercent: 50, maxPercent: 70 },
-            silver: { name: "Серебро", minPercent: 10, maxPercent: 25 },
-            gold: { name: "Золото", minPercent: 10, maxPercent: 25 },
-          },
-        },
-        {
-          name: "Бронза",
-          metals: {
-            copper: { name: "Медь", minPercent: 88, maxPercent: 92 },
-            tin: { name: "Олово", minPercent: 8, maxPercent: 12 },
-          },
-        },
-        {
-          name: "Латунь",
-          metals: {
-            copper: { name: "Медь", minPercent: 60, maxPercent: 70 },
-            zinc: { name: "Цинк", minPercent: 30, maxPercent: 40 },
-          },
-        },
-        {
-          name: "Электрум",
-          metals: {
-            gold: { name: "Золото", minPercent: 45, maxPercent: 55 },
-            silver: { name: "Серебро", minPercent: 45, maxPercent: 55 },
-          },
-        },
-        {
-          name: "Стерлинг",
-          metals: {
-            copper: { name: "Медь", minPercent: 20, maxPercent: 40 },
-            silver: { name: "Серебро", minPercent: 60, maxPercent: 80 },
-          },
-        },
-        {
-          name: "Серебряный припой",
-          metals: {
-            silver: { name: "Серебро", minPercent: 44, maxPercent: 45 },
-            copper: { name: "Медь", minPercent: 28, maxPercent: 31 },
-            zinc: { name: "Цинк", minPercent: 24, maxPercent: 26 },
-          },
-        },
-        {
-          name: "Свинцовый припой",
-          metals: {
-            lead: { name: "Свинец", minPercent: 55, maxPercent: 60 },
-            tin: { name: "Олово", minPercent: 40, maxPercent: 45 },
-          },
-        },
-        {
-          name: "Мельхиор",
-          metals: {
-            copper: { name: "Медь", minPercent: 65, maxPercent: 75 },
-            nickel: { name: "Никель", minPercent: 25, maxPercent: 35 },
-          },
-        },
-        {
-          name: "Молибдохалк",
-          metals: {
-            lead: { name: "Свинец", minPercent: 88, maxPercent: 92 },
-            copper: { name: "Медь", minPercent: 8, maxPercent: 12 },
-          },
-        },
-         {
-          name: "Розовое Золото",
-          metals: {
-            copper: { name: "Медь", minPercent: 15, maxPercent: 30 },
-            gold: { name: "Золото", minPercent: 70, maxPercent: 85 },
-          },
-        },
-        {
-          name: "Надежное Серебро",
-          metals: {
-            copper: { name: "Медь", minPercent: 20, maxPercent: 40 },
-            silver: { name: "Серебро", minPercent: 60, maxPercent: 80 },
-          },
-        },
-        {
-          name: "Черная Сталь",
-          metals: {
-            steel: { name: "Сталь", minPercent: 50, maxPercent: 70 },
-            nikel: { name: "Никель", minPercent: 15, maxPercent: 25 },
-            blackBronze: {
-              name: "Чёрная Бронза",
-              minPercent: 15,
-              maxPercent: 25,
-            },
-          },
-        },
-        {
-          name: "Голубая Сталь",
-          metals: {
-            blackSteel: {
-              name: "Чёрная Сталь",
-              minPercent: 50,
-              maxPercent: 60,
-            },
-            nikel: { name: "Никель", minPercent: 10, maxPercent: 15 },
-            reliableSilver: {
-              name: "Надёжное Серебро",
-              minPercent: 10,
-              maxPercent: 15,
-            },
-            steel: { name: "Сталь", minPercent: 20, maxPercent: 25 },
-          },
-        },
-        {
-          name: "Красная Сталь",
-          metals: {
-            blackSteel: {
-              name: "Чёрная Сталь",
-              minPercent: 50,
-              maxPercent: 60,
-            },
-            pinkGold: {
-              name: "Розовое Золото",
-              minPercent: 10,
-              maxPercent: 15,
-            },
-            brass: { name: "Латунь", minPercent: 10, maxPercent: 15 },
-            steel: { name: "Сталь", minPercent: 20, maxPercent: 25 },
-          },
-        },
-        {
-          name: "Легированая Сталь",
-          metals: {
-            steel: { name: "Сталь", minPercent: 70, maxPercent: 75 },
-            nikel: { name: "Никель", minPercent: 9, maxPercent: 11 },
-            chrome: { name: "Хром", minPercent: 16, maxPercent: 19 },
-          },
-        },
 
-        {
-          name: "Сырая сталь",
-          metals: {
-            steel: { name: "Сталь", minPercent: 50, maxPercent: 70 },
-            nikel: { name: "Никель", minPercent: 15, maxPercent: 25 },
-            blackBronze: {
-              name: "Чёрная бронза",
-              minPercent: 15,
-              maxPercent: 25,
-            },
-          },
-        },
-        {
-          name: "Инвар",
-          metals: {
-            wroughtIron: {
-              name: "Кованное железо",
-              minPercent: 60,
-              maxPercent: 70,
-            },
-            nikel: { name: "Никель", minPercent: 30, maxPercent: 40 },
-          },
-        },
-      ];
+            function switchGame(gameKey) {
+        currentGame = gameKey;
+        const cfg = GAME_DATA[gameKey];
+        recipes = cfg.recipes;
+        qualities = cfg.qualities;
 
-      const qualities = [5, 10, 15, 20];
+        maxSlotsEl.value = cfg.maxSlots;
+        maxPerSlotEl.value = cfg.maxPerSlot;
+        targetMetalInput.value = cfg.targetMetal;
 
-      let metals = {};
-      let currentRecipeIndex = 0;
-
-      const recipeSelect = document.getElementById("recipe-select");
-      const slidersContainer = document.getElementById("sliders");
-      const summary = document.getElementById("summary");
-      const targetMetalInput = document.getElementById("target-metal");
-      const minimizeSelect = document.getElementById("minimize-select");
-      const exactCheckbox = document.getElementById("exact-checkbox");
-      const autoCalcResult = document.getElementById("auto-calc-result");
-      const bruteList = document.getElementById("brute-list");
-
-      function init() {
+        recipeSelect.innerHTML = "";
         recipes.forEach((recipe, idx) => {
           const option = document.createElement("option");
           option.value = idx;
           option.textContent = recipe.name;
           recipeSelect.appendChild(option);
         });
-        recipeSelect.addEventListener("change", () => {
-          loadRecipe(parseInt(recipeSelect.value));
-        });
 
-        // Инициализируем лимиты
         updateLimits();
+        bruteList.innerHTML = "<h3>Список найденных вариантов:</h3>";
 
         if (recipes.length > 0) {
           recipeSelect.value = 0;
           loadRecipe(0);
         }
       }
+
+      function init() {
+        gameSelect.addEventListener("change", () => {
+          switchGame(gameSelect.value);
+        });
+
+        recipeSelect.addEventListener("change", () => {
+          loadRecipe(parseInt(recipeSelect.value));
+        });
+
+        switchGame(gameSelect.value);
+      }
+
 
       function updateMinimizeOptions() {
         minimizeSelect.innerHTML = "";
